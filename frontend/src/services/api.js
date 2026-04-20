@@ -122,4 +122,12 @@ export const citiesAPI = {
   delete: (id) => api.delete(`/cities/${id}`),
 };
 
+//
+// 🎫 BOOKINGS API
+//
+export const bookingsAPI = {
+  getUserBookings: (userId) => api.get(`/bookings/user/${userId}`),
+  cancel: (id) => api.put(`/bookings/cancel/${id}`),
+};
+
 export default api;

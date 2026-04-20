@@ -12,9 +12,9 @@ import Loader from './components/Loader';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Home from './pages/Home';
-import MoviesList from './pages/movies/MoviesList';
+import ShowsList from './pages/shows/ShowsList';
+import ShowDetail from './pages/shows/ShowDetail';
 import MovieDetail from './pages/movies/MovieDetail';
-import Booking from './pages/booking/Booking';
 import BookingPage from './pages/BookingPage';
 
 import AdminDashboard from './pages/admin/Dashboard';
@@ -65,8 +65,9 @@ const AppContent = () => {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
 
-        <Route path="/movies" element={<Layout><MoviesList /></Layout>} />
+        <Route path="/movies" element={<Layout><ShowsList /></Layout>} />
         <Route path="/movies/:id" element={<Layout><MovieDetail /></Layout>} />
+        <Route path="/shows/:id" element={<Layout><ShowDetail /></Layout>} />
 
         <Route path="/theaters" element={<Layout><Theaters /></Layout>} />
         <Route path="/theaters/:id" element={<Layout><TheaterDetails /></Layout>} />

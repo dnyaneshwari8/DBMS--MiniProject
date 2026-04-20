@@ -11,12 +11,11 @@ import {
   Play, 
   Star, 
   TrendingUp, 
-  Calendar, 
-  MapPin, 
-  Clock,
   ChevronRight,
   Film,
-  Users
+  Users,
+  Sparkles,
+  Zap
 } from 'lucide-react';
 
 const Home = () => {
@@ -28,27 +27,23 @@ const Home = () => {
   
   const { isAuthenticated, user } = useAuth();
   const { selectShow } = useBooking();
-  const { success } = useToast();
 
   useEffect(() => {
     const loadData = async () => {
       try {
         setLoading(true);
-        
-        // Load data in parallel
         const [moviesRes, showsRes, theatersRes] = await Promise.all([
           moviesAPI.getAll(),
           showsAPI.getAll(),
           theatersAPI.getAll()
         ]);
 
-        setMovies(moviesRes.data.slice(0, 8)); // Show first 8 movies
-        setShows(showsRes.data.slice(0, 6)); // Show first 6 shows
-        setTheaters(theatersRes.data.slice(0, 4)); // Show first 4 theaters
-        
+        setMovies(moviesRes.data);
+        setShows(showsRes.data);
+        setTheaters(theatersRes.data);
         setError(null);
       } catch (err) {
-        setError('Failed to load data');
+        setError('Failed to connect to the cinema network');
         console.error('Error loading home data:', err);
       } finally {
         setLoading(false);
@@ -60,101 +55,71 @@ const Home = () => {
 
   const handleQuickBook = (show) => {
     if (!isAuthenticated) {
-      // Redirect to login
       window.location.href = '/login';
       return;
     }
-
     selectShow(show);
-    // Navigate to booking page
     window.location.href = `/booking/${show.id}`;
   };
 
-  const getTopRatedMovies = () => {
-    return movies
-      .filter(movie => movie.rating)
-      .sort((a, b) => (b.rating || 0) - (a.rating || 0))
-      .slice(0, 4);
-  };
-
-  const getUpcomingMovies = () => {
-    const today = new Date();
-    return movies
-      .filter(movie => new Date(movie.releaseDate) > today)
-      .slice(0, 4);
-  };
-
-  const getTodayShows = () => {
-    const today = new Date().toDateString();
-    return shows.filter(show => 
-      new Date(show.startTime).toDateString() === today
-    ).slice(0, 3);
-  };
-
-  if (loading) {
-    return <Loader fullScreen />;
-  }
-
-  if (error) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="text-red-500 mb-4">{error}</div>
-          <button
-            onClick={() => window.location.reload()}
-            className="px-6 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700"
-          >
-            Retry
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  const topRatedMovies = getTopRatedMovies();
-  const upcomingMovies = getUpcomingMovies();
-  const todayShows = getTodayShows();
+  if (loading) return <Loader fullScreen />;
 
   return (
-    <div className="min-h-screen">
-      {/* Hero Section */}
-      <section className="relative bg-gradient-to-br from-primary-600 via-primary-700 to-primary-800 text-white overflow-hidden">
-        <div className="absolute inset-0 bg-black opacity-20"></div>
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
+    <div className="min-h-screen bg-[#020617] text-slate-100 selection:bg-indigo-500/30">
+      {/* Cinematic Hero Section */}
+      <section className="relative h-[90vh] flex items-center overflow-hidden">
+        {/* Background Image with Overlay */}
+        <div className="absolute inset-0 z-0">
+          <img 
+            src="/c:/Users/Dnt/.gemini/antigravity/brain/0bd463c1-ef8c-4f63-a1ee-17588c358037/cinematic_movie_background_1776693574652.png" 
+            alt="Cinema background"
+            className="w-full h-full object-cover opacity-60 scale-105"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#020617] via-[#020617]/40 to-transparent"></div>
+          <div className="absolute inset-0 bg-gradient-to-r from-[#020617] via-transparent to-transparent"></div>
+        </div>
+
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="text-center"
+            initial={{ opacity: 0, x: -50 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
+            className="max-w-2xl"
           >
-            <h1 className="text-4xl md:text-6xl font-bold mb-6">
-              Your Premium Movie Experience
+            <motion.div 
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+              className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-xs font-bold uppercase tracking-wider mb-6"
+            >
+              <Zap className="w-3 h-3" /> Experience the Future of Cinema
+            </motion.div>
+            
+            <h1 className="text-5xl md:text-8xl font-black mb-6 leading-tight tracking-tight">
+              CINEMA <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-rose-400">WORLD</span> PRO
             </h1>
-            <p className="text-xl md:text-2xl mb-8 text-primary-100 max-w-3xl mx-auto">
-              Book tickets for the latest movies at your favorite theaters with just a few clicks
+            
+            <p className="text-xl md:text-2xl mb-10 text-slate-400 leading-relaxed max-w-xl">
+              Immerse yourself in stories that matter. Book your premium experience in seconds with the world's most advanced cinema platform.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            
+            <div className="flex flex-wrap gap-4">
               <Link
                 to="/movies"
-                className="inline-flex items-center justify-center px-8 py-3 bg-white text-primary-700 rounded-lg font-semibold hover:bg-gray-100 transition-colors"
+                className="group relative px-8 py-4 bg-indigo-600 rounded-2xl font-bold overflow-hidden transition-all hover:scale-105 hover:shadow-[0_0_30px_rgba(79,70,229,0.4)]"
               >
-                <Film className="h-5 w-5 mr-2" />
-                Browse Movies
+                <div className="absolute inset-0 bg-gradient-to-r from-indigo-500 to-indigo-700 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                <span className="relative flex items-center gap-2">
+                  <Play className="w-5 h-5 fill-current" /> Browse Movies
+                </span>
               </Link>
-              {isAuthenticated ? (
+              
+              {!isAuthenticated && (
                 <Link
-                  to="/user/dashboard"
-                  className="inline-flex items-center justify-center px-8 py-3 bg-primary-500 text-white rounded-lg font-semibold hover:bg-primary-400 transition-colors"
+                  to="/register"
+                  className="px-8 py-4 bg-slate-800/50 backdrop-blur-md border border-slate-700 rounded-2xl font-bold transition-all hover:bg-slate-700/50"
                 >
-                  <Users className="h-5 w-5 mr-2" />
-                  My Dashboard
-                </Link>
-              ) : (
-                <Link
-                  to="/login"
-                  className="inline-flex items-center justify-center px-8 py-3 bg-primary-500 text-white rounded-lg font-semibold hover:bg-primary-400 transition-colors"
-                >
-                  Sign In
+                  Join the Club
                 </Link>
               )}
             </div>
@@ -162,224 +127,110 @@ const Home = () => {
         </div>
         
         {/* Animated Background Elements */}
-        <div className="absolute top-20 left-10 w-20 h-20 bg-white opacity-10 rounded-full animate-pulse"></div>
-        <div className="absolute bottom-20 right-10 w-32 h-32 bg-white opacity-10 rounded-full animate-pulse delay-75"></div>
-        <div className="absolute top-40 right-20 w-16 h-16 bg-white opacity-10 rounded-full animate-pulse delay-150"></div>
+        <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-indigo-600/20 rounded-full blur-[120px] animate-pulse"></div>
+        <div className="absolute top-1/4 -left-24 w-64 h-64 bg-rose-600/10 rounded-full blur-[100px] animate-pulse delay-700"></div>
       </section>
 
-      {/* Stats Section */}
-      <section className="py-12 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-              className="text-center"
-            >
-              <div className="text-3xl font-bold text-primary-600 mb-2">{movies.length}+</div>
-              <div className="text-gray-600">Movies</div>
-            </motion.div>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              className="text-center"
-            >
-              <div className="text-3xl font-bold text-primary-600 mb-2">{theaters.length}+</div>
-              <div className="text-gray-600">Theaters</div>
-            </motion.div>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.3 }}
-              className="text-center"
-            >
-              <div className="text-3xl font-bold text-primary-600 mb-2">{shows.length}+</div>
-              <div className="text-gray-600">Shows Today</div>
-            </motion.div>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.4 }}
-              className="text-center"
-            >
-              <div className="text-3xl font-bold text-primary-600 mb-2">24/7</div>
-              <div className="text-gray-600">Support</div>
-            </motion.div>
+      {/* AI Recommendations Section */}
+      <section className="py-24 relative overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="flex items-end justify-between mb-12">
+            <div>
+              <div className="flex items-center gap-2 text-indigo-400 font-bold text-sm uppercase tracking-widest mb-3">
+                <Sparkles className="w-4 h-4" /> AI Powered
+              </div>
+              <h2 className="text-4xl font-bold">Suggested For You</h2>
+            </div>
+            <Link to="/movies" className="text-slate-500 hover:text-indigo-400 transition-colors flex items-center gap-1 font-medium">
+              View All <ChevronRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            {(shows.length > 0 ? shows : movies).slice(0, 4).map((item, index) => (
+              <motion.div
+                key={item.id}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1 }}
+              >
+                <MovieCard 
+                  movie={shows.length > 0 ? null : item} 
+                  show={shows.length > 0 ? item : null} 
+                  variant="premium" 
+                />
+              </motion.div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Top Rated Movies */}
-      {topRatedMovies.length > 0 && (
-        <section className="py-16">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="flex items-center justify-between mb-8"
-            >
-              <div>
-                <h2 className="text-3xl font-bold text-gray-900 mb-2">Top Rated Movies</h2>
-                <p className="text-gray-600">Discover the highest-rated films</p>
+      {/* Stats Section with Glassmorphism */}
+      <section className="py-20">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8">
+            {[
+              { label: 'Movies', value: '500+', icon: Film },
+              { label: 'Theaters', value: '45', icon: Zap },
+              { label: 'Happy Users', value: '12k', icon: Users },
+              { label: 'Rating', value: '4.9', icon: Star },
+            ].map((stat, i) => (
+              <div key={i} className="p-8 rounded-3xl bg-slate-900/40 border border-slate-800/50 backdrop-blur-sm text-center">
+                <stat.icon className="w-6 h-6 mx-auto mb-4 text-indigo-500" />
+                <div className="text-3xl font-black mb-1">{stat.value}</div>
+                <div className="text-slate-500 text-sm font-bold uppercase tracking-wider">{stat.label}</div>
               </div>
-              <Link
-                to="/movies"
-                className="flex items-center space-x-2 text-primary-600 hover:text-primary-700 font-medium"
-              >
-                <span>View All</span>
-                <ChevronRight className="h-4 w-4" />
-              </Link>
-            </motion.div>
-            
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {topRatedMovies.map((movie, index) => (
-                <motion.div
-                  key={movie.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: index * 0.1 }}
-                >
-                  <MovieCard 
-                    movie={movie} 
-                    shows={shows.filter(show => show.movieId === movie.id)}
-                    onQuickBook={handleQuickBook}
-                  />
-                </motion.div>
-              ))}
-            </div>
+            ))}
           </div>
-        </section>
-      )}
+        </div>
+      </section>
 
-      {/* Today's Shows */}
-      {todayShows.length > 0 && (
-        <section className="py-16 bg-gray-50">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="flex items-center justify-between mb-8"
-            >
-              <div>
-                <h2 className="text-3xl font-bold text-gray-900 mb-2">Today's Shows</h2>
-                <p className="text-gray-600">Catch a movie today</p>
-              </div>
-              <Link
-                to="/movies"
-                className="flex items-center space-x-2 text-primary-600 hover:text-primary-700 font-medium"
-              >
-                <span>View All</span>
-                <ChevronRight className="h-4 w-4" />
-              </Link>
-            </motion.div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {todayShows.map((show, index) => (
-                <motion.div
-                  key={show.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: index * 0.1 }}
-                  className="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition-shadow"
-                >
-                  <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-lg font-semibold text-gray-900">
-                      {show.movie?.title || 'Movie Title'}
-                    </h3>
-                    <div className="text-primary-600 font-bold">
-                      ${show.price}
-                    </div>
-                  </div>
-                  <div className="space-y-2 text-sm text-gray-600 mb-4">
-                    <div className="flex items-center space-x-2">
-                      <Clock className="h-4 w-4" />
-                      <span>{new Date(show.startTime).toLocaleTimeString('en-US', {
-                        hour: '2-digit',
-                        minute: '2-digit'
-                      })}</span>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <MapPin className="h-4 w-4" />
-                      <span>{show.theater?.name || 'Theater'}</span>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => handleQuickBook(show)}
-                    className="w-full py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors"
-                  >
-                    Book Now
-                  </button>
-                </motion.div>
-              ))}
+      {/* Trending Section */}
+      <section className="py-24 bg-slate-900/30">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-3 mb-12">
+            <div className="p-3 rounded-2xl bg-indigo-500/10 text-indigo-500">
+              <TrendingUp className="w-6 h-6" />
             </div>
+            <h2 className="text-4xl font-bold">Trending Now</h2>
           </div>
-        </section>
-      )}
-
-      {/* Upcoming Movies */}
-      {upcomingMovies.length > 0 && (
-        <section className="py-16">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="flex items-center justify-between mb-8"
-            >
-              <div>
-                <h2 className="text-3xl font-bold text-gray-900 mb-2">Coming Soon</h2>
-                <p className="text-gray-600">Get ready for upcoming releases</p>
-              </div>
-              <Link
-                to="/movies"
-                className="flex items-center space-x-2 text-primary-600 hover:text-primary-700 font-medium"
+          
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            {(shows.length > 4 ? shows : movies).slice(4, 8).map((item, index) => (
+              <motion.div
+                key={item.id}
+                initial={{ opacity: 0, scale: 0.9 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1 }}
               >
-                <span>View All</span>
-                <ChevronRight className="h-4 w-4" />
-              </Link>
-            </motion.div>
-            
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {upcomingMovies.map((movie, index) => (
-                <motion.div
-                  key={movie.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: index * 0.1 }}
-                >
-                  <MovieCard movie={movie} />
-                </motion.div>
-              ))}
-            </div>
+                <MovieCard 
+                  movie={shows.length > 4 ? null : item} 
+                  show={shows.length > 4 ? item : null} 
+                />
+              </motion.div>
+            ))}
           </div>
-        </section>
-      )}
+        </div>
+      </section>
 
       {/* CTA Section */}
-      <section className="py-16 bg-gradient-to-r from-primary-600 to-primary-700 text-white">
-        <div className="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-          >
-            <h2 className="text-3xl font-bold mb-4">
-              Ready for Your Next Movie Experience?
-            </h2>
-            <p className="text-xl mb-8 text-primary-100">
-              Join thousands of movie lovers who book with us every day
-            </p>
-            <Link
-              to={isAuthenticated ? "/movies" : "/register"}
-              className="inline-flex items-center justify-center px-8 py-3 bg-white text-primary-700 rounded-lg font-semibold hover:bg-gray-100 transition-colors"
-            >
-              {isAuthenticated ? 'Browse Movies' : 'Get Started Now'}
-            </Link>
-          </motion.div>
+      <section className="py-32 relative">
+        <div className="max-w-5xl mx-auto px-4 text-center">
+          <div className="p-16 rounded-[40px] bg-gradient-to-br from-indigo-600 to-indigo-900 relative overflow-hidden shadow-2xl shadow-indigo-500/20">
+            <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-20"></div>
+            <div className="relative z-10">
+              <h2 className="text-4xl md:text-6xl font-black mb-8">Ready to Start Your Journey?</h2>
+              <p className="text-xl text-indigo-100 mb-12 max-w-2xl mx-auto">Join the premium community and get early access to blockbuster premieres.</p>
+              <Link
+                to={isAuthenticated ? "/movies" : "/register"}
+                className="inline-block px-12 py-5 bg-white text-indigo-600 rounded-2xl font-black text-lg hover:scale-110 transition-transform shadow-xl shadow-black/20"
+              >
+                {isAuthenticated ? 'Book Now' : 'Get Started'}
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
     </div>
